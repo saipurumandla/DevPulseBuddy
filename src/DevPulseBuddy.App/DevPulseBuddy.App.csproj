@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>DevPulseBuddy</AssemblyName>
+    <RootNamespace>DevPulseBuddy.App</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DevPulseBuddy.Core\DevPulseBuddy.Core.csproj" />
+    <ProjectReference Include="..\DevPulseBuddy.Data\DevPulseBuddy.Data.csproj" />
+  </ItemGroup>
+
+</Project>
