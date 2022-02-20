@@ -1,5 +1,6 @@
 using System.Windows;
 using DevPulseBuddy.App.Services;
+using DevPulseBuddy.App.Views;
 
 namespace DevPulseBuddy.App;
 
@@ -12,9 +13,9 @@ public partial class App : Application
         base.OnStartup(e);
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
-        var mainWindow = new MainWindow();
-        _trayManager = new TrayManager(mainWindow);
-        mainWindow.Show();
+        var overlay = new OverlayWindow();
+        _trayManager = new TrayManager(overlay);
+        overlay.Show();
     }
 
     protected override void OnExit(ExitEventArgs e)

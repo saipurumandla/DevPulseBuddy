@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Forms;
+using DevPulseBuddy.App.Views;
 using Application = System.Windows.Application;
 
 namespace DevPulseBuddy.App.Services;
@@ -8,11 +9,11 @@ namespace DevPulseBuddy.App.Services;
 public class TrayManager : IDisposable
 {
     private readonly NotifyIcon _notifyIcon;
-    private readonly MainWindow _mainWindow;
+    private readonly OverlayWindow _overlay;
 
-    public TrayManager(MainWindow mainWindow)
+    public TrayManager(OverlayWindow overlay)
     {
-        _mainWindow = mainWindow;
+        _overlay = overlay;
 
         _notifyIcon = new NotifyIcon
         {
@@ -22,24 +23,24 @@ public class TrayManager : IDisposable
             ContextMenuStrip = BuildContextMenu()
         };
 
-        _notifyIcon.DoubleClick += (_, _) => ShowMainWindow();
+        _notifyIcon.DoubleClick += (_, _) => ShowOverlay();
     }
 
     private ContextMenuStrip BuildContextMenu()
     {
         var menu = new ContextMenuStrip();
-        menu.Items.Add("Open", null, (_, _) => ShowMainWindow());
-        menu.Items.Add("Minimize to tray", null, (_, _) => _mainWindow.Hide());
+        menu.Items.Add("Open overlay", null, (_, _) => ShowOverlay());
+        menu.Items.Add("Hide overlay", null, (_, _) => _overlay.Hide());
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Exit", null, (_, _) => Application.Current.Shutdown());
         return menu;
     }
 
-    private void ShowMainWindow()
+    private void ShowOverlay()
     {
-        _mainWindow.Show();
-        _mainWindow.WindowState = WindowState.Normal;
-        _mainWindow.Activate();
+        _overlay.Show();
+        _overlay.WindowState = WindowState.Normal;
+        _overlay.Activate();
     }
 
     public void Dispose()
