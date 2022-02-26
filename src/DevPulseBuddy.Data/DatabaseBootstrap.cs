@@ -1,0 +1,59 @@
+using Microsoft.Data.Sqlite;
+
+namespace DevPulseBuddy.Data;
+
+public static class DatabaseBootstrap
+{
+    private static string? _connectionString;
+
+    public static string GetConnectionString()
+    {
+        if (_connectionString is not null)
+            return _connectionString;
+
+        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        var dir = Path.Combine(appData, "DevPulseBuddy");
+        Directory.CreateDirectory(dir);
+        var dbPath = Path.Combine(dir, "devpulse.db");
+        _connectionString = $"Data Source={dbPath}";
+        return _connectionString;
+    }
+
+    public static void Initialize()
+    {
+        using var conn = new SqliteConnection(GetConnectionString());
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = Schema;
+        cmd.ExecuteNonQuery();
+    }
+
+    private const string Schema = @"
+        CREATE TABLE IF NOT EXISTS projects (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            name        TEXT    NOT NULL,
+            color       TEXT    NOT NULL DEFAULT '#4A90E2',
+            is_archived INTEGER NOT NULL DEFAULT 0,
+            created_at  TEXT    NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS tasks (
+            id           INTEGER PRIMARY KEY AUTOINCREMENT,
+            project_id   INTEGER NOT NULL REFERENCES projects(id),
+            title        TEXT    NOT NULL,
+            state        TEXT    NOT NULL DEFAULT 'active',
+            created_at   TEXT    NOT NULL,
+            completed_at TEXT
+        );
+
+        CREATE TABLE IF NOT EXISTS time_sessions (
+            id               INTEGER PRIMARY KEY AUTOINCREMENT,
+            project_id       INTEGER NOT NULL REFERENCES projects(id),
+            task_id          INTEGER REFERENCES tasks(id),
+            start_ts         TEXT    NOT NULL,
+            end_ts           TEXT,
+            duration_seconds INTEGER,
+            source           TEXT    NOT NULL DEFAULT 'manual'
+        );
+    ";
+}
