@@ -1,0 +1,79 @@
+<Window x:Class="DevPulseBuddy.App.Views.ProjectsView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Projects" Height="420" Width="360"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource AppBackground}">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Projects"
+                   Foreground="{StaticResource AccentBrush}"
+                   FontSize="16" FontWeight="SemiBold"
+                   Margin="0,0,0,10"/>
+
+        <ListBox Grid.Row="1"
+                 ItemsSource="{Binding Projects}"
+                 SelectedItem="{Binding Selected}"
+                 Background="{StaticResource SubtleBrush}"
+                 BorderThickness="0"
+                 Foreground="{StaticResource AppForeground}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Margin="4,2">
+                        <Border Width="12" Height="12"
+                                Background="{Binding Color}"
+                                CornerRadius="2"
+                                Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding Name}" FontSize="13"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- add row -->
+        <Grid Grid.Row="2" Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0"
+                     Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}"
+                     Background="{StaticResource SubtleBrush}"
+                     Foreground="{StaticResource AppForeground}"
+                     BorderBrush="{StaticResource AccentBrush}"
+                     Padding="6,4"/>
+            <TextBox Grid.Column="1"
+                     Text="{Binding NewColor}"
+                     Width="72"
+                     Background="{StaticResource SubtleBrush}"
+                     Foreground="{StaticResource AppForeground}"
+                     Margin="4,0"
+                     Padding="6,4"/>
+            <Button Grid.Column="2"
+                    Content="Add"
+                    Command="{Binding AddCommand}"
+                    Background="{StaticResource AccentBrush}"
+                    Foreground="{StaticResource AppBackground}"
+                    BorderThickness="0"
+                    Padding="10,4"/>
+        </Grid>
+
+        <!-- archive row -->
+        <Button Grid.Row="3"
+                Content="Archive selected"
+                Command="{Binding ArchiveCommand}"
+                HorizontalAlignment="Right"
+                Background="{StaticResource SubtleBrush}"
+                Foreground="{StaticResource AppForeground}"
+                BorderThickness="0"
+                Margin="0,6,0,0"
+                Padding="10,4"/>
+    </Grid>
+</Window>
