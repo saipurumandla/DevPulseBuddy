@@ -33,6 +33,7 @@ public class TrayManager : IDisposable
         menu.Items.Add("Hide overlay", null, (_, _) => _overlay.Hide());
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Projects...", null, (_, _) => OpenProjects());
+        menu.Items.Add("Tasks...", null, (_, _) => OpenTasks());
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Exit", null, (_, _) => Application.Current.Shutdown());
         return menu;
@@ -48,6 +49,11 @@ public class TrayManager : IDisposable
     private static void OpenProjects()
     {
         new ProjectsView().Show();
+    }
+
+    private static void OpenTasks()
+    {
+        new TasksView().Show();
     }
 
     public void Dispose()
