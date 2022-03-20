@@ -1,33 +1,147 @@
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Threading;
+using DevPulseBuddy.Core.Models;
+using DevPulseBuddy.Core.Services;
+using DevPulseBuddy.Data;
+using DevPulseBuddy.Data.Repositories;
+
 namespace DevPulseBuddy.App.ViewModels;
 
 public class OverlayViewModel : ViewModelBase
 {
-    private string _activeProjectName = "No project";
-    private string _activeTaskName = "No task";
+    private readonly TimerService _timerService;
+    private readonly ProjectRepository _projectRepo;
+    private readonly TaskRepository _taskRepo;
+    private readonly DispatcherTimer _ticker;
+
+    private ObservableCollection<Project> _projects = new();
+    private ObservableCollection<ProjectTask> _tasks = new();
+    private Project? _selectedProject;
+    private ProjectTask? _selectedTask;
     private string _elapsedTime = "00:00:00";
     private bool _isTimerRunning;
 
-    public string ActiveProjectName
+    public ObservableCollection<Project> Projects
     {
-        get => _activeProjectName;
-        set => Set(ref _activeProjectName, value);
+        get => _projects;
+        private set => Set(ref _projects, value);
     }
 
-    public string ActiveTaskName
+    public ObservableCollection<ProjectTask> Tasks
     {
-        get => _activeTaskName;
-        set => Set(ref _activeTaskName, value);
+        get => _tasks;
+        private set => Set(ref _tasks, value);
+    }
+
+    public Project? SelectedProject
+    {
+        get => _selectedProject;
+        set { Set(ref _selectedProject, value); LoadTasks(); }
+    }
+
+    public ProjectTask? SelectedTask
+    {
+        get => _selectedTask;
+        set => Set(ref _selectedTask, value);
     }
 
     public string ElapsedTime
     {
         get => _elapsedTime;
-        set => Set(ref _elapsedTime, value);
+        private set => Set(ref _elapsedTime, value);
     }
 
     public bool IsTimerRunning
     {
         get => _isTimerRunning;
-        set => Set(ref _isTimerRunning, value);
+        private set { Set(ref _isTimerRunning, value); OnPropertyChanged(nameof(StatusText)); }
+    }
+
+    public string StatusText => _isTimerRunning ? "Session running" : "No active session";
+
+    public ICommand StartCommand { get; }
+    public ICommand StopCommand { get; }
+
+    public OverlayViewModel()
+    {
+        var cs = DatabaseBootstrap.GetConnectionString();
+        _projectRepo = new ProjectRepository(cs);
+        _taskRepo = new TaskRepository(cs);
+        var sessionRepo = new TimeSessionRepository(cs);
+        _timerService = new TimerService(sessionRepo);
+
+        StartCommand = new RelayCommand(StartTimer, () => !IsTimerRunning && SelectedProject != null);
+        StopCommand = new RelayCommand(StopTimer, () => IsTimerRunning);
+
+        _ticker = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _ticker.Tick += (_, _) => UpdateElapsed();
+
+        Projects = new ObservableCollection<Project>(_projectRepo.GetAll());
+
+        if (_timerService.IsRunning)
+        {
+            IsTimerRunning = true;
+            _ticker.Start();
+            RestoreActiveContext();
+        }
+    }
+
+    private void LoadTasks()
+    {
+        Tasks = _selectedProject is null
+            ? new ObservableCollection<ProjectTask>()
+            : new ObservableCollection<ProjectTask>(_taskRepo.GetByProject(_selectedProject.Id));
+    }
+
+    private void StartTimer()
+    {
+        if (_selectedProject is null) return;
+        try
+        {
+            _timerService.Start(_selectedProject.Id, _selectedTask?.Id);
+            IsTimerRunning = true;
+            _ticker.Start();
+        }
+        catch (InvalidOperationException ex)
+        {
+            MessageBox.Show(ex.Message, "Timer");
+        }
+    }
+
+    private void StopTimer()
+    {
+        try
+        {
+            _timerService.Stop();
+            IsTimerRunning = false;
+            _ticker.Stop();
+            ElapsedTime = "00:00:00";
+        }
+        catch (InvalidOperationException ex)
+        {
+            MessageBox.Show(ex.Message, "Timer");
+        }
+    }
+
+    private void UpdateElapsed()
+    {
+        var elapsed = _timerService.GetElapsed();
+        ElapsedTime = elapsed.ToString(@"hh\:mm\:ss");
+    }
+
+    private void RestoreActiveContext()
+    {
+        var session = _timerService.ActiveSession;
+        if (session is null) return;
+
+        SelectedProject = Projects.FirstOrDefault(p => p.Id == session.ProjectId);
+        if (SelectedProject != null)
+        {
+            LoadTasks();
+            SelectedTask = Tasks.FirstOrDefault(t => t.Id == session.TaskId);
+        }
+        UpdateElapsed();
     }
 }

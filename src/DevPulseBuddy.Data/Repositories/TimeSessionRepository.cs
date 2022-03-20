@@ -1,0 +1,70 @@
+using Dapper;
+using DevPulseBuddy.Core.Models;
+using DevPulseBuddy.Core.Services;
+using Microsoft.Data.Sqlite;
+
+namespace DevPulseBuddy.Data.Repositories;
+
+public class TimeSessionRepository : ISessionRepository
+{
+    private readonly string _connectionString;
+
+    public TimeSessionRepository(string connectionString)
+    {
+        _connectionString = connectionString;
+    }
+
+    public int OpenSession(TimeSession session)
+    {
+        session.StartTs = DateTime.UtcNow;
+        using var conn = new SqliteConnection(_connectionString);
+        return conn.ExecuteScalar<int>(
+            @"INSERT INTO time_sessions (project_id, task_id, start_ts, source)
+              VALUES (@ProjectId, @TaskId, @StartTs, @Source);
+              SELECT last_insert_rowid();",
+            new { session.ProjectId, session.TaskId, StartTs = session.StartTs.ToString("O"), session.Source });
+    }
+
+    public void CloseSession(int id)
+    {
+        var endTs = DateTime.UtcNow;
+        using var conn = new SqliteConnection(_connectionString);
+        var startStr = conn.ExecuteScalar<string>(
+            "SELECT start_ts FROM time_sessions WHERE id = @id", new { id });
+
+        int durationSeconds = 0;
+        if (startStr is not null && DateTime.TryParse(startStr, out var startTs))
+            durationSeconds = (int)(endTs - startTs).TotalSeconds;
+
+        conn.Execute(
+            "UPDATE time_sessions SET end_ts = @endTs, duration_seconds = @durationSeconds WHERE id = @id",
+            new { endTs = endTs.ToString("O"), durationSeconds, id });
+    }
+
+    public TimeSession? GetOpenSession()
+    {
+        using var conn = new SqliteConnection(_connectionString);
+        var row = conn.QueryFirstOrDefault<dynamic>(
+            "SELECT id, project_id, task_id, start_ts, source FROM time_sessions WHERE end_ts IS NULL LIMIT 1");
+        if (row is null) return null;
+
+        DateTime.TryParse((string)row.start_ts, out var startTs);
+        return new TimeSession
+        {
+            Id = (int)row.id,
+            ProjectId = (int)row.project_id,
+            TaskId = row.task_id is null ? null : (int?)row.task_id,
+            StartTs = startTs,
+            Source = (string)row.source
+        };
+    }
+
+    public int GetTodayTotalSeconds()
+    {
+        var today = DateTime.UtcNow.Date.ToString("yyyy-MM-dd");
+        using var conn = new SqliteConnection(_connectionString);
+        return conn.ExecuteScalar<int>(
+            "SELECT COALESCE(SUM(duration_seconds), 0) FROM time_sessions WHERE start_ts LIKE @today || '%' AND end_ts IS NOT NULL",
+            new { today });
+    }
+}
