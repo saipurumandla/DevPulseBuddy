@@ -12,6 +12,7 @@ namespace DevPulseBuddy.App.ViewModels;
 public class OverlayViewModel : ViewModelBase
 {
     private readonly TimerService _timerService;
+    private readonly TaskSwitchService _switchService;
     private readonly ProjectRepository _projectRepo;
     private readonly TaskRepository _taskRepo;
     private readonly DispatcherTimer _ticker;
@@ -63,6 +64,7 @@ public class OverlayViewModel : ViewModelBase
 
     public ICommand StartCommand { get; }
     public ICommand StopCommand { get; }
+    public ICommand SwitchCommand { get; }
 
     public OverlayViewModel()
     {
@@ -71,9 +73,11 @@ public class OverlayViewModel : ViewModelBase
         _taskRepo = new TaskRepository(cs);
         var sessionRepo = new TimeSessionRepository(cs);
         _timerService = new TimerService(sessionRepo);
+        _switchService = new TaskSwitchService(_timerService);
 
         StartCommand = new RelayCommand(StartTimer, () => !IsTimerRunning && SelectedProject != null);
         StopCommand = new RelayCommand(StopTimer, () => IsTimerRunning);
+        SwitchCommand = new RelayCommand(SwitchTask, () => IsTimerRunning && SelectedProject != null);
 
         _ticker = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _ticker.Tick += (_, _) => UpdateElapsed();
@@ -122,6 +126,21 @@ public class OverlayViewModel : ViewModelBase
         catch (InvalidOperationException ex)
         {
             MessageBox.Show(ex.Message, "Timer");
+        }
+    }
+
+    private void SwitchTask()
+    {
+        if (_selectedProject is null) return;
+        try
+        {
+            _switchService.SwitchTo(_selectedProject.Id, _selectedTask?.Id);
+            IsTimerRunning = true;
+            if (!_ticker.IsEnabled) _ticker.Start();
+        }
+        catch (InvalidOperationException ex)
+        {
+            MessageBox.Show(ex.Message, "Switch");
         }
     }
 
