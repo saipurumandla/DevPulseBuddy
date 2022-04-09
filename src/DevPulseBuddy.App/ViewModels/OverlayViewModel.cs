@@ -13,6 +13,7 @@ public class OverlayViewModel : ViewModelBase
 {
     private readonly TimerService _timerService;
     private readonly TaskSwitchService _switchService;
+    private readonly DailyTotalService _dailyTotalService;
     private readonly ProjectRepository _projectRepo;
     private readonly TaskRepository _taskRepo;
     private readonly DispatcherTimer _ticker;
@@ -60,7 +61,16 @@ public class OverlayViewModel : ViewModelBase
         private set { Set(ref _isTimerRunning, value); OnPropertyChanged(nameof(StatusText)); }
     }
 
-    public string StatusText => _isTimerRunning ? "Session running" : "No active session";
+    private string _dailyTotal = "0m 0s";
+    public string DailyTotal
+    {
+        get => _dailyTotal;
+        private set => Set(ref _dailyTotal, value);
+    }
+
+    public string StatusText => _isTimerRunning
+        ? $"Running  ·  Today: {_dailyTotal}"
+        : $"No active session  ·  Today: {_dailyTotal}";
 
     public ICommand StartCommand { get; }
     public ICommand StopCommand { get; }
@@ -74,6 +84,7 @@ public class OverlayViewModel : ViewModelBase
         var sessionRepo = new TimeSessionRepository(cs);
         _timerService = new TimerService(sessionRepo);
         _switchService = new TaskSwitchService(_timerService);
+        _dailyTotalService = new DailyTotalService(sessionRepo, _timerService);
 
         StartCommand = new RelayCommand(StartTimer, () => !IsTimerRunning && SelectedProject != null);
         StopCommand = new RelayCommand(StopTimer, () => IsTimerRunning);
@@ -148,6 +159,8 @@ public class OverlayViewModel : ViewModelBase
     {
         var elapsed = _timerService.GetElapsed();
         ElapsedTime = elapsed.ToString(@"hh\:mm\:ss");
+        DailyTotal = _dailyTotalService.FormatTodayTotal();
+        OnPropertyChanged(nameof(StatusText));
     }
 
     private void RestoreActiveContext()

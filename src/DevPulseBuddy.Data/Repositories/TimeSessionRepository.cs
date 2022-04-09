@@ -5,7 +5,7 @@ using Microsoft.Data.Sqlite;
 
 namespace DevPulseBuddy.Data.Repositories;
 
-public class TimeSessionRepository : ISessionRepository
+public class TimeSessionRepository : ISessionRepository, IDailyTotalRepository
 {
     private readonly string _connectionString;
 
