@@ -55,5 +55,15 @@ public static class DatabaseBootstrap
             duration_seconds INTEGER,
             source           TEXT    NOT NULL DEFAULT 'manual'
         );
+
+        CREATE TABLE IF NOT EXISTS meeting_notes (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            project_id  INTEGER NOT NULL REFERENCES projects(id),
+            task_id     INTEGER REFERENCES tasks(id),
+            session_id  INTEGER REFERENCES time_sessions(id),
+            ts          TEXT    NOT NULL,
+            body        TEXT    NOT NULL,
+            meeting_tag TEXT
+        );
     ";
 }

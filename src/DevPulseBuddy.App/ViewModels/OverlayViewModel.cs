@@ -76,13 +76,13 @@ public class OverlayViewModel : ViewModelBase
     public ICommand StopCommand { get; }
     public ICommand SwitchCommand { get; }
 
-    public OverlayViewModel()
+    public OverlayViewModel(TimerService timerService)
     {
         var cs = DatabaseBootstrap.GetConnectionString();
         _projectRepo = new ProjectRepository(cs);
         _taskRepo = new TaskRepository(cs);
         var sessionRepo = new TimeSessionRepository(cs);
-        _timerService = new TimerService(sessionRepo);
+        _timerService = timerService;
         _switchService = new TaskSwitchService(_timerService);
         _dailyTotalService = new DailyTotalService(sessionRepo, _timerService);
 

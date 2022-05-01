@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 using DevPulseBuddy.App.ViewModels;
+using DevPulseBuddy.Core.Services;
 
 namespace DevPulseBuddy.App.Views;
 
@@ -8,10 +9,10 @@ public partial class OverlayWindow : Window
 {
     public OverlayViewModel ViewModel { get; }
 
-    public OverlayWindow()
+    public OverlayWindow(TimerService timerService)
     {
         InitializeComponent();
-        ViewModel = new OverlayViewModel();
+        ViewModel = new OverlayViewModel(timerService);
         DataContext = ViewModel;
 
         Left = SystemParameters.WorkArea.Right - Width - 20;
@@ -24,13 +25,6 @@ public partial class OverlayWindow : Window
             DragMove();
     }
 
-    private void MinimizeButton_Click(object sender, RoutedEventArgs e)
-    {
-        Hide();
-    }
-
-    private void CloseButton_Click(object sender, RoutedEventArgs e)
-    {
-        Hide();
-    }
+    private void MinimizeButton_Click(object sender, RoutedEventArgs e) => Hide();
+    private void CloseButton_Click(object sender, RoutedEventArgs e) => Hide();
 }
