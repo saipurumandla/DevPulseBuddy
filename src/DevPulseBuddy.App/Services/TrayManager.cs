@@ -2,6 +2,8 @@ using System;
 using System.Windows;
 using System.Windows.Forms;
 using DevPulseBuddy.App.Views;
+using DevPulseBuddy.App.Views.MeetingMode;
+using DevPulseBuddy.Core.Services;
 using Application = System.Windows.Application;
 
 namespace DevPulseBuddy.App.Services;
@@ -10,10 +12,12 @@ public class TrayManager : IDisposable
 {
     private readonly NotifyIcon _notifyIcon;
     private readonly OverlayWindow _overlay;
+    private readonly TimerService _timerService;
 
-    public TrayManager(OverlayWindow overlay)
+    public TrayManager(OverlayWindow overlay, TimerService timerService)
     {
         _overlay = overlay;
+        _timerService = timerService;
 
         _notifyIcon = new NotifyIcon
         {
@@ -34,6 +38,7 @@ public class TrayManager : IDisposable
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Projects...", null, (_, _) => OpenProjects());
         menu.Items.Add("Tasks...", null, (_, _) => OpenTasks());
+        menu.Items.Add("Meeting mode...", null, (_, _) => OpenMeetingMode());
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Exit", null, (_, _) => Application.Current.Shutdown());
         return menu;
@@ -54,6 +59,11 @@ public class TrayManager : IDisposable
     private static void OpenTasks()
     {
         new TasksView().Show();
+    }
+
+    private void OpenMeetingMode()
+    {
+        new MeetingModeWindow(_timerService).Show();
     }
 
     public void Dispose()

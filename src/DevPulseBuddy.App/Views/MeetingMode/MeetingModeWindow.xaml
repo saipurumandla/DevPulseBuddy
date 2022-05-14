@@ -1,0 +1,96 @@
+<Window x:Class="DevPulseBuddy.App.Views.MeetingMode.MeetingModeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Meeting Mode"
+        Height="520" Width="440"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource AppBackground}">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- header -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+            <TextBlock Text="Meeting"
+                       Foreground="{StaticResource AccentBrush}"
+                       FontSize="16" FontWeight="SemiBold"
+                       VerticalAlignment="Center"/>
+            <TextBox x:Name="MeetingTagBox"
+                     Text="{Binding MeetingTag, UpdateSourceTrigger=PropertyChanged}"
+                     Background="{StaticResource SubtleBrush}"
+                     Foreground="{StaticResource AppForeground}"
+                     BorderThickness="0"
+                     FontSize="13"
+                     Padding="8,3"
+                     Margin="10,0,0,0"
+                     MinWidth="200"/>
+        </StackPanel>
+
+        <TextBlock Grid.Row="1"
+                   x:Name="ContextLabel"
+                   Text="{Binding ContextInfo}"
+                   Foreground="{StaticResource SubtleBrush}"
+                   FontSize="11"
+                   Margin="0,0,0,8"
+                   Opacity="0.7"/>
+
+        <!-- note list -->
+        <ScrollViewer Grid.Row="2"
+                      x:Name="NoteScroll"
+                      VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Notes}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="56"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="{Binding Ts, StringFormat=HH:mm:ss}"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       FontSize="10"
+                                       FontFamily="Consolas"
+                                       VerticalAlignment="Top"
+                                       Margin="0,2,0,0"
+                                       Opacity="0.8"/>
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Body}"
+                                       Foreground="{StaticResource AppForeground}"
+                                       FontSize="13"
+                                       TextWrapping="Wrap"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- input row -->
+        <Grid Grid.Row="3" Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0"
+                     x:Name="NoteInput"
+                     Background="{StaticResource SubtleBrush}"
+                     Foreground="{StaticResource AppForeground}"
+                     BorderBrush="{StaticResource AccentBrush}"
+                     Padding="6,4"
+                     FontSize="13"
+                     KeyDown="NoteInput_KeyDown"/>
+            <Button Grid.Column="1"
+                    Content="Add"
+                    Command="{Binding AddNoteCommand}"
+                    Background="{StaticResource AccentBrush}"
+                    Foreground="{StaticResource AppBackground}"
+                    BorderThickness="0"
+                    Margin="6,0,0,0"
+                    Padding="12,4"/>
+        </Grid>
+    </Grid>
+</Window>

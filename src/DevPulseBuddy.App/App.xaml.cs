@@ -24,7 +24,7 @@ public partial class App : Application
         _timerService = new TimerService(sessionRepo);
 
         var overlay = new OverlayWindow(_timerService);
-        _trayManager = new TrayManager(overlay);
+        _trayManager = new TrayManager(overlay, _timerService);
         overlay.Show();
 
         overlay.Loaded += (_, _) =>
