@@ -44,6 +44,25 @@ public sealed class TestDatabase : IDisposable
                 duration_seconds INTEGER,
                 source TEXT NOT NULL DEFAULT 'manual'
             );
+            CREATE TABLE IF NOT EXISTS meeting_notes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                task_id INTEGER,
+                session_id INTEGER,
+                ts TEXT NOT NULL,
+                body TEXT NOT NULL,
+                meeting_tag TEXT
+            );
+            CREATE TABLE IF NOT EXISTS blockers (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                task_id INTEGER,
+                opened_ts TEXT NOT NULL,
+                text TEXT NOT NULL,
+                severity TEXT NOT NULL DEFAULT 'medium',
+                status TEXT NOT NULL DEFAULT 'open',
+                resolved_ts TEXT
+            );
         ";
         cmd.ExecuteNonQuery();
     }

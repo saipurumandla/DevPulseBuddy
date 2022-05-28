@@ -65,5 +65,16 @@ public static class DatabaseBootstrap
             body        TEXT    NOT NULL,
             meeting_tag TEXT
         );
+
+        CREATE TABLE IF NOT EXISTS blockers (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            project_id  INTEGER NOT NULL REFERENCES projects(id),
+            task_id     INTEGER REFERENCES tasks(id),
+            opened_ts   TEXT    NOT NULL,
+            text        TEXT    NOT NULL,
+            severity    TEXT    NOT NULL DEFAULT 'medium',
+            status      TEXT    NOT NULL DEFAULT 'open',
+            resolved_ts TEXT
+        );
     ";
 }
