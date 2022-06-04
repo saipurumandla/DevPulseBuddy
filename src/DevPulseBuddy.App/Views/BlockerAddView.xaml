@@ -2,11 +2,12 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Add Blocker"
-        Height="300" Width="380"
+        Height="320" Width="380"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource AppBackground}">
     <Grid Margin="12">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -35,7 +36,25 @@
                   Foreground="{StaticResource AppForeground}"
                   Margin="0,0,0,6"/>
 
-        <TextBox Grid.Row="3"
+        <!-- severity -->
+        <Grid Grid.Row="3" Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Severity:"
+                       Foreground="{StaticResource AppForeground}"
+                       FontSize="12"
+                       VerticalAlignment="Center"
+                       Margin="0,0,8,0"/>
+            <ComboBox Grid.Column="1"
+                      ItemsSource="{Binding SeverityOptions}"
+                      SelectedItem="{Binding SelectedSeverity}"
+                      Background="{StaticResource SubtleBrush}"
+                      Foreground="{StaticResource AppForeground}"/>
+        </Grid>
+
+        <TextBox Grid.Row="4"
                  Text="{Binding BlockerText, UpdateSourceTrigger=PropertyChanged}"
                  Background="{StaticResource SubtleBrush}"
                  Foreground="{StaticResource AppForeground}"
@@ -46,7 +65,7 @@
                  FontSize="13"
                  VerticalScrollBarVisibility="Auto"/>
 
-        <Button Grid.Row="4"
+        <Button Grid.Row="5"
                 Content="Add blocker"
                 Command="{Binding AddCommand}"
                 HorizontalAlignment="Right"

@@ -18,6 +18,15 @@ public class BlockerAddViewModel : ViewModelBase
     private Project? _selectedProject;
     private ProjectTask? _selectedTask;
     private string _blockerText = "";
+    private string _selectedSeverity = "medium";
+
+    public IReadOnlyList<string> SeverityOptions { get; } = new[] { "low", "medium", "high" };
+
+    public string SelectedSeverity
+    {
+        get => _selectedSeverity;
+        set => Set(ref _selectedSeverity, value);
+    }
 
     public ObservableCollection<Project> Projects
     {
@@ -84,11 +93,16 @@ public class BlockerAddViewModel : ViewModelBase
             return;
         }
 
+        var severity = _selectedSeverity;
+        if (severity != "low" && severity != "medium" && severity != "high")
+            severity = "medium";
+
         _blockerRepo.Add(new Blocker
         {
             ProjectId = _selectedProject!.Id,
             TaskId = _selectedTask?.Id,
-            Text = text
+            Text = text,
+            Severity = severity
         });
         BlockerText = "";
         MessageBox.Show("Blocker added.", "DevPulse Buddy");
