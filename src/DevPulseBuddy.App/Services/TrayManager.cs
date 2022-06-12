@@ -40,6 +40,7 @@ public class TrayManager : IDisposable
         menu.Items.Add("Tasks...", null, (_, _) => OpenTasks());
         menu.Items.Add("Meeting mode...", null, (_, _) => OpenMeetingMode());
         menu.Items.Add("Add blocker...", null, (_, _) => OpenBlockerAdd());
+        menu.Items.Add("View blockers...", null, (_, _) => OpenBlockerList());
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Exit", null, (_, _) => Application.Current.Shutdown());
         return menu;
@@ -70,6 +71,11 @@ public class TrayManager : IDisposable
     private void OpenBlockerAdd()
     {
         new BlockerAddView(_timerService).ShowDialog();
+    }
+
+    private static void OpenBlockerList()
+    {
+        new BlockerListView().Show();
     }
 
     public void Dispose()

@@ -47,4 +47,15 @@ public class BlockerRepository
             "SELECT id, project_id AS ProjectId, task_id AS TaskId, opened_ts AS OpenedTs, text, severity, status, resolved_ts AS ResolvedTs FROM blockers WHERE id = @id",
             new { id });
     }
+
+    public void Resolve(int id)
+    {
+        using var conn = new SqliteConnection(_connectionString);
+        var affected = conn.Execute(
+            "UPDATE blockers SET status = 'resolved', resolved_ts = @resolvedTs WHERE id = @id AND status = 'open'",
+            new { id, resolvedTs = DateTime.UtcNow.ToString("O") });
+
+        if (affected == 0)
+            throw new InvalidOperationException($"Blocker {id} is not open or does not exist.");
+    }
 }

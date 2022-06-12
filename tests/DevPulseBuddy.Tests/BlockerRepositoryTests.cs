@@ -57,5 +57,36 @@ public class BlockerRepositoryTests : IDisposable
         Assert.Null(blocker.ResolvedTs);
     }
 
+    [Fact]
+    public void Resolve_SetsStatusAndTimestamp()
+    {
+        var id = _blockerRepo.Add(new Blocker { ProjectId = _projectId, Text = "Needs resolving" });
+        _blockerRepo.Resolve(id);
+
+        var blocker = _blockerRepo.GetById(id)!;
+        Assert.Equal("resolved", blocker.Status);
+        Assert.NotNull(blocker.ResolvedTs);
+    }
+
+    [Fact]
+    public void Resolve_AlreadyResolved_Throws()
+    {
+        var id = _blockerRepo.Add(new Blocker { ProjectId = _projectId, Text = "Already done" });
+        _blockerRepo.Resolve(id);
+        Assert.Throws<InvalidOperationException>(() => _blockerRepo.Resolve(id));
+    }
+
+    [Fact]
+    public void GetOpen_ExcludesResolved()
+    {
+        var id1 = _blockerRepo.Add(new Blocker { ProjectId = _projectId, Text = "Open" });
+        var id2 = _blockerRepo.Add(new Blocker { ProjectId = _projectId, Text = "Resolved" });
+        _blockerRepo.Resolve(id2);
+
+        var open = _blockerRepo.GetOpen().ToList();
+        Assert.Contains(open, b => b.Id == id1);
+        Assert.DoesNotContain(open, b => b.Id == id2);
+    }
+
     public void Dispose() => _db.Dispose();
 }
