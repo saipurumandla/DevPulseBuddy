@@ -41,6 +41,7 @@ public class TrayManager : IDisposable
         menu.Items.Add("Meeting mode...", null, (_, _) => OpenMeetingMode());
         menu.Items.Add("Add blocker...", null, (_, _) => OpenBlockerAdd());
         menu.Items.Add("View blockers...", null, (_, _) => OpenBlockerList());
+        menu.Items.Add("Search notes...", null, (_, _) => new NoteSearchView().Show());
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Exit", null, (_, _) => Application.Current.Shutdown());
         return menu;

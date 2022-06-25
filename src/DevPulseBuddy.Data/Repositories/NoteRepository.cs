@@ -34,6 +34,16 @@ public class NoteRepository
         return conn.Query<Note>(sql, new { projectId, from = from?.ToString("O"), to = to?.ToString("O") });
     }
 
+    public IEnumerable<Note> GetAll(DateTime? from = null, DateTime? to = null)
+    {
+        using var conn = new SqliteConnection(_connectionString);
+        var sql = "SELECT id, project_id AS ProjectId, task_id AS TaskId, session_id AS SessionId, ts AS Ts, body AS Body, meeting_tag AS MeetingTag FROM meeting_notes WHERE 1=1";
+        if (from.HasValue) sql += " AND ts >= @from";
+        if (to.HasValue) sql += " AND ts <= @to";
+        sql += " ORDER BY ts DESC";
+        return conn.Query<Note>(sql, new { from = from?.ToString("O"), to = to?.ToString("O") });
+    }
+
     public IEnumerable<Note> GetBySession(int sessionId)
     {
         using var conn = new SqliteConnection(_connectionString);
