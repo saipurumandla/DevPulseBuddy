@@ -1,10 +1,11 @@
 using Dapper;
 using DevPulseBuddy.Core.Models;
+using DevPulseBuddy.Core.Services;
 using Microsoft.Data.Sqlite;
 
 namespace DevPulseBuddy.Data.Repositories;
 
-public class BlockerRepository
+public class BlockerRepository : IBlockerCarryRepository
 {
     private readonly string _connectionString;
 
@@ -46,6 +47,12 @@ public class BlockerRepository
         return conn.QueryFirstOrDefault<Blocker>(
             "SELECT id, project_id AS ProjectId, task_id AS TaskId, opened_ts AS OpenedTs, text, severity, status, resolved_ts AS ResolvedTs FROM blockers WHERE id = @id",
             new { id });
+    }
+
+    public void MarkCarried(int id)
+    {
+        using var conn = new SqliteConnection(_connectionString);
+        conn.Execute("UPDATE blockers SET status = 'carried' WHERE id = @id", new { id });
     }
 
     public void Resolve(int id)
