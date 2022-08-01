@@ -63,6 +63,14 @@ public sealed class TestDatabase : IDisposable
                 status TEXT NOT NULL DEFAULT 'open',
                 resolved_ts TEXT
             );
+            CREATE TABLE IF NOT EXISTS daily_summaries (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                day TEXT NOT NULL UNIQUE,
+                yesterday_md TEXT NOT NULL DEFAULT '',
+                today_md TEXT NOT NULL DEFAULT '',
+                blockers_md TEXT NOT NULL DEFAULT '',
+                generated_ts TEXT NOT NULL
+            );
         ";
         cmd.ExecuteNonQuery();
     }
