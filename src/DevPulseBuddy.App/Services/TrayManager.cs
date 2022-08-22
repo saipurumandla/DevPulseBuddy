@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Forms;
 using DevPulseBuddy.App.Views;
 using DevPulseBuddy.App.Views.MeetingMode;
+using DevPulseBuddy.App.Views.Standup;
 using DevPulseBuddy.Core.Services;
 using Application = System.Windows.Application;
 
@@ -42,6 +43,7 @@ public class TrayManager : IDisposable
         menu.Items.Add("Add blocker...", null, (_, _) => OpenBlockerAdd());
         menu.Items.Add("View blockers...", null, (_, _) => OpenBlockerList());
         menu.Items.Add("Search notes...", null, (_, _) => new NoteSearchView().Show());
+        menu.Items.Add("Generate standup...", null, (_, _) => new StandupView().Show());
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Exit", null, (_, _) => Application.Current.Shutdown());
         return menu;
