@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using DevPulseBuddy.App.Export;
 using DevPulseBuddy.Core.Summaries;
 using DevPulseBuddy.Data;
 using DevPulseBuddy.Data.Repositories;
@@ -64,8 +65,8 @@ public class StandupViewModel : ViewModelBase
         Clipboard.SetText(StandupText);
     }
 
-    private static void Export()
+    private void Export()
     {
-        MessageBox.Show("Export coming soon.", "DevPulse Buddy");
+        SummaryExporter.ExportWithDialog(StandupText, DateTime.Today);
     }
 }
