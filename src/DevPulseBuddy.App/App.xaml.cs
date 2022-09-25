@@ -1,7 +1,9 @@
 using System.Windows;
 using DevPulseBuddy.App.Services;
 using DevPulseBuddy.App.Views;
+using DevPulseBuddy.App.Views.Standup;
 using DevPulseBuddy.Core.Services;
+using DevPulseBuddy.Core.Summaries;
 using DevPulseBuddy.Data;
 using DevPulseBuddy.Data.Repositories;
 
@@ -12,6 +14,7 @@ public partial class App : Application
     private TrayManager? _trayManager;
     private HotkeyManager? _hotkeyManager;
     private TimerService? _timerService;
+    private ReminderScheduler? _reminders;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -31,6 +34,11 @@ public partial class App : Application
         {
             _hotkeyManager = HotkeyManager.Attach(overlay, OpenQuickCapture);
         };
+
+        _reminders = new ReminderScheduler(
+            onStandup: () => new StandupView().Show(),
+            onEod: () => new EndOfDaySummaryView(_timerService!).Show());
+        _reminders.Start();
     }
 
     private void OpenQuickCapture()
@@ -43,6 +51,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _reminders?.Dispose();
         _hotkeyManager?.Dispose();
         _trayManager?.Dispose();
         base.OnExit(e);
