@@ -2,6 +2,7 @@ using System.Windows;
 using DevPulseBuddy.App.Services;
 using DevPulseBuddy.App.Views;
 using DevPulseBuddy.App.Views.Standup;
+using DevPulseBuddy.Core.Infrastructure;
 using DevPulseBuddy.Core.Services;
 using DevPulseBuddy.Core.Summaries;
 using DevPulseBuddy.Data;
@@ -21,6 +22,7 @@ public partial class App : Application
         base.OnStartup(e);
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
+        LoggingBootstrap.Configure();
         DatabaseBootstrap.Initialize();
 
         var sessionRepo = new TimeSessionRepository(DatabaseBootstrap.GetConnectionString());
@@ -54,6 +56,7 @@ public partial class App : Application
         _reminders?.Dispose();
         _hotkeyManager?.Dispose();
         _trayManager?.Dispose();
+        LoggingBootstrap.CloseAndFlush();
         base.OnExit(e);
     }
 }
