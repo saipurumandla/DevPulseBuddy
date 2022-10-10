@@ -1,5 +1,8 @@
+using System.IO;
 using System.Windows;
+using System.Windows.Threading;
 using DevPulseBuddy.App.Services;
+using Serilog;
 using DevPulseBuddy.App.Views;
 using DevPulseBuddy.App.Views.Standup;
 using DevPulseBuddy.Core.Infrastructure;
@@ -23,6 +26,7 @@ public partial class App : Application
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
         LoggingBootstrap.Configure();
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
         DatabaseBootstrap.Initialize();
 
         var sessionRepo = new TimeSessionRepository(DatabaseBootstrap.GetConnectionString());
@@ -49,6 +53,27 @@ public partial class App : Application
         var w = new QuickCaptureWindow(_timerService);
         w.Show();
         w.Activate();
+    }
+
+    private static void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        Log.Fatal(e.Exception, "Unhandled exception on UI thread");
+
+        var crashDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "DevPulseBuddy", "crashes");
+        Directory.CreateDirectory(crashDir);
+        var crashFile = Path.Combine(crashDir, $"crash-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
+        File.WriteAllText(crashFile, $"{DateTime.Now:O}\n{e.Exception}");
+
+        MessageBox.Show(
+            $"DevPulse Buddy encountered an unexpected error and needs to close.\n\nDetails saved to:\n{crashFile}",
+            "DevPulse Buddy — Error",
+            MessageBoxButton.OK,
+            MessageBoxImage.Error);
+
+        e.Handled = true;
+        Current.Shutdown(1);
     }
 
     protected override void OnExit(ExitEventArgs e)
