@@ -1,0 +1,94 @@
+<Window x:Class="DevPulseBuddy.App.Settings.SettingsView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Settings" Height="400" Width="420"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource AppBackground}">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Settings"
+                   Foreground="{StaticResource AccentBrush}"
+                   FontSize="16" FontWeight="SemiBold"
+                   Margin="0,0,0,16"/>
+
+        <StackPanel Grid.Row="1">
+            <!-- startup -->
+            <CheckBox Content="Start DevPulse Buddy with Windows"
+                      IsChecked="{Binding StartOnLogin}"
+                      Foreground="{StaticResource AppForeground}"
+                      Margin="0,0,0,12"/>
+
+            <!-- tray behavior -->
+            <CheckBox Content="Minimize to tray when overlay is closed"
+                      IsChecked="{Binding MinimizeToTrayOnClose}"
+                      Foreground="{StaticResource AppForeground}"
+                      Margin="0,0,0,16"/>
+
+            <!-- standup reminder -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Standup reminder:"
+                           Foreground="{StaticResource AppForeground}"
+                           FontSize="12"
+                           VerticalAlignment="Center"
+                           Width="140"/>
+                <TextBox Text="{Binding StandupTime}"
+                         Background="{StaticResource SubtleBrush}"
+                         Foreground="{StaticResource AppForeground}"
+                         BorderThickness="0"
+                         Width="60"
+                         Padding="4,3"/>
+            </StackPanel>
+
+            <!-- EOD reminder -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="End of day reminder:"
+                           Foreground="{StaticResource AppForeground}"
+                           FontSize="12"
+                           VerticalAlignment="Center"
+                           Width="140"/>
+                <TextBox Text="{Binding EodTime}"
+                         Background="{StaticResource SubtleBrush}"
+                         Foreground="{StaticResource AppForeground}"
+                         BorderThickness="0"
+                         Width="60"
+                         Padding="4,3"/>
+            </StackPanel>
+
+            <!-- default style -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Default standup style:"
+                           Foreground="{StaticResource AppForeground}"
+                           FontSize="12"
+                           VerticalAlignment="Center"
+                           Width="140"/>
+                <ComboBox ItemsSource="{Binding StandupStyles}"
+                          SelectedItem="{Binding DefaultStandupStyle}"
+                          Background="{StaticResource SubtleBrush}"
+                          Foreground="{StaticResource AppForeground}"
+                          Width="100"/>
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Save"
+                    Command="{Binding SaveCommand}"
+                    Background="{StaticResource AccentBrush}"
+                    Foreground="{StaticResource AppBackground}"
+                    BorderThickness="0"
+                    Padding="14,6"
+                    Margin="0,0,8,0"/>
+            <Button Content="Close"
+                    Click="CloseButton_Click"
+                    Background="{StaticResource SubtleBrush}"
+                    Foreground="{StaticResource AppForeground}"
+                    BorderThickness="0"
+                    Padding="14,6"/>
+        </StackPanel>
+    </Grid>
+</Window>
