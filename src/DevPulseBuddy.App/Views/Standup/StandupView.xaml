@@ -65,6 +65,13 @@
                     Background="{StaticResource SubtleBrush}"
                     Foreground="{StaticResource AppForeground}"
                     BorderThickness="0"
+                    Padding="12,5"
+                    Margin="0,0,8,0"/>
+            <Button Content="Post to Slack"
+                    Command="{Binding PostToSlackCommand}"
+                    Background="{StaticResource SubtleBrush}"
+                    Foreground="{StaticResource AppForeground}"
+                    BorderThickness="0"
                     Padding="12,5"/>
         </StackPanel>
     </Grid>
