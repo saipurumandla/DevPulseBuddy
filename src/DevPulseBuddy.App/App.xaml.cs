@@ -41,6 +41,16 @@ public partial class App : Application
             _hotkeyManager = HotkeyManager.Attach(overlay, OpenQuickCapture);
         };
 
+        overlay.KeyDown += (_, e) =>
+        {
+            if (e.Key == System.Windows.Input.Key.P &&
+                (System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Control) != 0)
+            {
+                new CommandPaletteWindow(_timerService!).Show();
+                e.Handled = true;
+            }
+        };
+
         _reminders = new ReminderScheduler(
             onStandup: () => new StandupView().Show(),
             onEod: () => new EndOfDaySummaryView(_timerService!).Show());
