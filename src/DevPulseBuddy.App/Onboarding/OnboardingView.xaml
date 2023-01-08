@@ -1,0 +1,72 @@
+<Window x:Class="DevPulseBuddy.App.Onboarding.OnboardingView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Welcome to DevPulse Buddy" Height="500" Width="460"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource AppBackground}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Welcome to DevPulse Buddy"
+                   Foreground="{StaticResource AccentBrush}"
+                   FontSize="18" FontWeight="SemiBold"
+                   Margin="0,0,0,6"/>
+
+        <TextBlock Grid.Row="1"
+                   Text="Follow these steps to get started."
+                   Foreground="{StaticResource AppForeground}"
+                   FontSize="13"
+                   Margin="0,0,0,16"
+                   Opacity="0.8"/>
+
+        <ItemsControl Grid.Row="2" ItemsSource="{Binding Steps}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="28"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <CheckBox Grid.Column="0"
+                                  IsChecked="{Binding IsComplete}"
+                                  VerticalAlignment="Top"
+                                  Margin="0,2,0,0"/>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="{Binding Title}"
+                                       Foreground="{StaticResource AppForeground}"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding Description}"
+                                       Foreground="{StaticResource AppForeground}"
+                                       FontSize="11"
+                                       TextWrapping="Wrap"
+                                       Opacity="0.7"
+                                       Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,8,0,0">
+            <TextBlock Text="{Binding ProgressLabel}"
+                       Foreground="{StaticResource SubtleBrush}"
+                       FontSize="11"
+                       VerticalAlignment="Center"
+                       Margin="0,0,12,0"
+                       Opacity="0.7"/>
+            <Button Content="Done"
+                    Click="DoneButton_Click"
+                    Background="{StaticResource AccentBrush}"
+                    Foreground="{StaticResource AppBackground}"
+                    BorderThickness="0"
+                    Padding="16,6"/>
+        </StackPanel>
+    </Grid>
+</Window>
