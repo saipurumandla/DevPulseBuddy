@@ -1,10 +1,10 @@
-using System.Windows.Threading;
+using System.Timers;
 
 namespace DevPulseBuddy.Core.Summaries;
 
 public class ReminderScheduler : IDisposable
 {
-    private readonly DispatcherTimer _timer;
+    private readonly System.Timers.Timer _timer;
     private TimeSpan _standupTime = new(9, 30, 0);
     private TimeSpan _eodTime = new(17, 0, 0);
     private Action? _onStandup;
@@ -15,8 +15,9 @@ public class ReminderScheduler : IDisposable
         _onStandup = onStandup;
         _onEod = onEod;
 
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
-        _timer.Tick += Check;
+        _timer = new System.Timers.Timer(60_000);
+        _timer.Elapsed += Check;
+        _timer.AutoReset = true;
     }
 
     public void Configure(TimeSpan standupTime, TimeSpan eodTime)
@@ -28,7 +29,7 @@ public class ReminderScheduler : IDisposable
     public void Start() => _timer.Start();
     public void Stop() => _timer.Stop();
 
-    private void Check(object? sender, EventArgs e)
+    private void Check(object? sender, ElapsedEventArgs e)
     {
         var now = DateTime.Now.TimeOfDay;
         var nowMinute = new TimeSpan(now.Hours, now.Minutes, 0);
@@ -40,6 +41,7 @@ public class ReminderScheduler : IDisposable
     public void Dispose()
     {
         _timer.Stop();
+        _timer.Dispose();
         _onStandup = null;
         _onEod = null;
     }

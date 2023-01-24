@@ -11,6 +11,7 @@ public sealed class TestDatabase : IDisposable
     {
         _dbPath = Path.Combine(Path.GetTempPath(), $"devpulse_test_{Guid.NewGuid():N}.db");
         ConnectionString = $"Data Source={_dbPath}";
+        Dapper.SqlMapper.AddTypeHandler(DevPulseBuddy.Data.DateTimeTypeHandler.Instance);
         InitializeSchema();
     }
 
@@ -77,6 +78,7 @@ public sealed class TestDatabase : IDisposable
 
     public void Dispose()
     {
+        SqliteConnection.ClearAllPools();
         if (File.Exists(_dbPath))
             File.Delete(_dbPath);
     }

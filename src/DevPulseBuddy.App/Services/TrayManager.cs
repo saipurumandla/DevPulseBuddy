@@ -6,7 +6,6 @@ using DevPulseBuddy.App.Views.MeetingMode;
 using DevPulseBuddy.App.Settings;
 using DevPulseBuddy.App.Views.Standup;
 using DevPulseBuddy.Core.Services;
-using Application = System.Windows.Application;
 
 namespace DevPulseBuddy.App.Services;
 

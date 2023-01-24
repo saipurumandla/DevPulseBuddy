@@ -21,6 +21,8 @@ public static class DatabaseBootstrap
 
     public static void Initialize()
     {
+        Dapper.SqlMapper.AddTypeHandler(DateTimeTypeHandler.Instance);
+
         using var conn = new SqliteConnection(GetConnectionString());
         conn.Open();
         using var cmd = conn.CreateCommand();

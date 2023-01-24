@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Windows;
+using DevPulseBuddy.App.Views;
 using DevPulseBuddy.App.Views.MeetingMode;
 using DevPulseBuddy.App.Views.Standup;
 using DevPulseBuddy.Core.Services;
