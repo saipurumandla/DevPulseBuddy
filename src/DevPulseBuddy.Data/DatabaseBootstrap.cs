@@ -55,7 +55,16 @@ public static class DatabaseBootstrap
             start_ts         TEXT    NOT NULL,
             end_ts           TEXT,
             duration_seconds INTEGER,
-            source           TEXT    NOT NULL DEFAULT 'manual'
+            source           TEXT    NOT NULL DEFAULT 'manual',
+            tags             TEXT
+        );
+
+        CREATE TABLE IF NOT EXISTS daily_goals (
+            id         INTEGER PRIMARY KEY AUTOINCREMENT,
+            day        TEXT    NOT NULL UNIQUE,
+            goal_hours REAL    NOT NULL DEFAULT 8.0,
+            notes      TEXT,
+            created_at TEXT    NOT NULL
         );
 
         CREATE TABLE IF NOT EXISTS meeting_notes (
