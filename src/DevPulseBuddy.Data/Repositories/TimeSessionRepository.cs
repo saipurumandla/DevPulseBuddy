@@ -19,10 +19,10 @@ public class TimeSessionRepository : ISessionRepository, IDailyTotalRepository
         session.StartTs = DateTime.UtcNow;
         using var conn = new SqliteConnection(_connectionString);
         return conn.ExecuteScalar<int>(
-            @"INSERT INTO time_sessions (project_id, task_id, start_ts, source)
-              VALUES (@ProjectId, @TaskId, @StartTs, @Source);
+            @"INSERT INTO time_sessions (project_id, task_id, start_ts, source, tags)
+              VALUES (@ProjectId, @TaskId, @StartTs, @Source, @Tags);
               SELECT last_insert_rowid();",
-            new { session.ProjectId, session.TaskId, StartTs = session.StartTs.ToString("O"), session.Source });
+            new { session.ProjectId, session.TaskId, StartTs = session.StartTs.ToString("O"), session.Source, session.Tags });
     }
 
     public void CloseSession(int id)

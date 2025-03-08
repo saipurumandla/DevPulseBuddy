@@ -9,4 +9,5 @@ public class TimeSession
     public DateTime? EndTs { get; set; }
     public int? DurationSeconds { get; set; }
     public string Source { get; set; } = "manual";
+    public string? Tags { get; set; }
 }
