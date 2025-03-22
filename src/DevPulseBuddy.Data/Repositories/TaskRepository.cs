@@ -4,14 +4,9 @@ using Microsoft.Data.Sqlite;
 
 namespace DevPulseBuddy.Data.Repositories;
 
-public class TaskRepository
+public class TaskRepository(string connectionString)
 {
-    private readonly string _connectionString;
-
-    public TaskRepository(string connectionString)
-    {
-        _connectionString = connectionString;
-    }
+    private readonly string _connectionString = connectionString;
 
     public IEnumerable<ProjectTask> GetByProject(int projectId, bool includeCompleted = false)
     {

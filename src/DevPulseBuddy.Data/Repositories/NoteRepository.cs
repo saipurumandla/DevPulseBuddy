@@ -4,14 +4,9 @@ using Microsoft.Data.Sqlite;
 
 namespace DevPulseBuddy.Data.Repositories;
 
-public class NoteRepository
+public class NoteRepository(string connectionString)
 {
-    private readonly string _connectionString;
-
-    public NoteRepository(string connectionString)
-    {
-        _connectionString = connectionString;
-    }
+    private readonly string _connectionString = connectionString;
 
     public int Add(Note note)
     {

@@ -4,14 +4,9 @@ using Microsoft.Data.Sqlite;
 
 namespace DevPulseBuddy.Data.Repositories;
 
-public class ProjectRepository
+public class ProjectRepository(string connectionString)
 {
-    private readonly string _connectionString;
-
-    public ProjectRepository(string connectionString)
-    {
-        _connectionString = connectionString;
-    }
+    private readonly string _connectionString = connectionString;
 
     public IEnumerable<Project> GetAll(bool includeArchived = false)
     {

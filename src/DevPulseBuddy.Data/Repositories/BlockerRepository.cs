@@ -5,14 +5,9 @@ using Microsoft.Data.Sqlite;
 
 namespace DevPulseBuddy.Data.Repositories;
 
-public class BlockerRepository : IBlockerCarryRepository
+public class BlockerRepository(string connectionString) : IBlockerCarryRepository
 {
-    private readonly string _connectionString;
-
-    public BlockerRepository(string connectionString)
-    {
-        _connectionString = connectionString;
-    }
+    private readonly string _connectionString = connectionString;
 
     public int Add(Blocker blocker)
     {
