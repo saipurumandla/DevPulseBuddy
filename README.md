@@ -1,4 +1,4 @@
-# DevPulse Buddy — v1.0.0
+# DevPulse Buddy — v2.0.0
 
 Lightweight always-on-top Windows overlay for developer task and time tracking. One-click context switching, quick note capture, meeting mode, and deterministic standup generation — all local, no account required.
 
@@ -17,14 +17,14 @@ Lightweight always-on-top Windows overlay for developer task and time tracking. 
 
 ## Install
 
-1. Run `.\packaging\package.ps1 -Version 1.0.0` to build the publishable output.
-2. Or open `DevPulseBuddy.sln` in Visual Studio 2022 and press F5.
+1. Run `.\packaging\package.ps1 -Version 2.0.0` to build the publishable output.
+2. Or open `DevPulseBuddy.sln` in Visual Studio 2022 or later and press F5.
 
 ## Requirements
 
 - Windows 10 or 11
-- .NET 6 SDK (for building)
-- .NET 6 Runtime (for running)
+- .NET 9 SDK (for building)
+- .NET 9 Runtime (for running)
 
 ## Data location
 
