@@ -103,6 +103,14 @@ public class OverlayViewModel : ViewModelBase
         }
     }
 
+    public void RefreshProjects()
+    {
+        var currentId = _selectedProject?.Id;
+        Projects = new ObservableCollection<Project>(_projectRepo.GetAll());
+        if (currentId.HasValue)
+            SelectedProject = Projects.FirstOrDefault(p => p.Id == currentId);
+    }
+
     private void LoadTasks()
     {
         Tasks = _selectedProject is null

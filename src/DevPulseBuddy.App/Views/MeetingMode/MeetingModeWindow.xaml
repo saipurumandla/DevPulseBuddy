@@ -77,6 +77,7 @@
             </Grid.ColumnDefinitions>
             <TextBox Grid.Column="0"
                      x:Name="NoteInput"
+                     Text="{Binding NoteText, UpdateSourceTrigger=PropertyChanged}"
                      Background="{StaticResource SubtleBrush}"
                      Foreground="{StaticResource AppForeground}"
                      BorderBrush="{StaticResource AccentBrush}"

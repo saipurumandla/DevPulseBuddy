@@ -17,6 +17,8 @@ public partial class OverlayWindow : Window
 
         Left = SystemParameters.WorkArea.Right - Width - 20;
         Top = SystemParameters.WorkArea.Bottom - Height - 20;
+
+        Activated += (_, _) => ViewModel.RefreshProjects();
     }
 
     private void DragBar_MouseDown(object sender, MouseButtonEventArgs e)
