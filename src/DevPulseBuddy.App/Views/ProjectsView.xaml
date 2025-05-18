@@ -49,13 +49,15 @@
                      Foreground="{StaticResource AppForeground}"
                      BorderBrush="{StaticResource AccentBrush}"
                      Padding="6,4"/>
-            <TextBox Grid.Column="1"
-                     Text="{Binding NewColor}"
-                     Width="72"
-                     Background="{StaticResource SubtleBrush}"
-                     Foreground="{StaticResource AppForeground}"
-                     Margin="4,0"
-                     Padding="6,4"/>
+            <Button Grid.Column="1"
+                    Width="36" Height="28"
+                    Margin="6,0"
+                    Cursor="Hand"
+                    ToolTip="Pick a color"
+                    BorderThickness="1"
+                    BorderBrush="{StaticResource AppForeground}"
+                    Background="{Binding NewColor, Converter={StaticResource HexToBrush}}"
+                    Click="ColorButton_Click"/>
             <Button Grid.Column="2"
                     Content="Add"
                     Command="{Binding AddCommand}"
