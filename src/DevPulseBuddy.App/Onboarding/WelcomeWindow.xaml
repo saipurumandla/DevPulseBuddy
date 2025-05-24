@@ -1,0 +1,199 @@
+<Window x:Class="DevPulseBuddy.App.Onboarding.WelcomeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Welcome to DevPulse Buddy"
+        Width="480" Height="520"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource AppBackground}"
+        ResizeMode="NoResize">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- header -->
+        <Border Grid.Row="0"
+                Background="{StaticResource AccentBrush}"
+                Padding="28,24">
+            <StackPanel>
+                <TextBlock Text="DevPulse Buddy"
+                           Foreground="White"
+                           FontSize="22"
+                           FontWeight="Bold"
+                           FontFamily="Segoe UI Variable Display, Segoe UI"/>
+                <TextBlock Text="Your personal developer focus companion"
+                           Foreground="#CCE4F6"
+                           FontSize="13"
+                           Margin="0,4,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- steps -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="28,20">
+            <StackPanel>
+                <TextBlock Text="Get started in 3 steps"
+                           Foreground="{StaticResource AppForeground}"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,16"/>
+
+                <!-- step 1 -->
+                <Border Background="{StaticResource AppSurface}"
+                        BorderBrush="{StaticResource AppBorder}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="14,12"
+                        Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0"
+                                Background="{StaticResource AccentBrush}"
+                                Width="28" Height="28"
+                                CornerRadius="14"
+                                VerticalAlignment="Top">
+                            <TextBlock Text="1" Foreground="White" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                            <TextBlock Text="Create a project"
+                                       Foreground="{StaticResource AppForeground}"
+                                       FontWeight="SemiBold" FontSize="13"/>
+                            <TextBlock TextWrapping="Wrap"
+                                       Foreground="{StaticResource AppMuted}"
+                                       FontSize="12"
+                                       Margin="0,4,0,0">
+                                Right-click the tray icon → Projects → type a name and click Add.
+                                Projects group your work into areas like "Client Work", "Side Project", or "Learning".
+                            </TextBlock>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- step 2 -->
+                <Border Background="{StaticResource AppSurface}"
+                        BorderBrush="{StaticResource AppBorder}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="14,12"
+                        Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0"
+                                Background="{StaticResource AccentBrush}"
+                                Width="28" Height="28"
+                                CornerRadius="14"
+                                VerticalAlignment="Top">
+                            <TextBlock Text="2" Foreground="White" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                            <TextBlock Text="Add a task and start the timer"
+                                       Foreground="{StaticResource AppForeground}"
+                                       FontWeight="SemiBold" FontSize="13"/>
+                            <TextBlock TextWrapping="Wrap"
+                                       Foreground="{StaticResource AppMuted}"
+                                       FontSize="12"
+                                       Margin="0,4,0,0">
+                                Tray icon → Tasks → add a task. Then pick your project and task in the overlay and press ▶ Start.
+                                The timer tracks your focused time automatically.
+                            </TextBlock>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- step 3 -->
+                <Border Background="{StaticResource AppSurface}"
+                        BorderBrush="{StaticResource AppBorder}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="14,12"
+                        Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0"
+                                Background="{StaticResource AccentBrush}"
+                                Width="28" Height="28"
+                                CornerRadius="14"
+                                VerticalAlignment="Top">
+                            <TextBlock Text="3" Foreground="White" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                            <TextBlock Text="Log notes, capture blockers, generate standup"
+                                       Foreground="{StaticResource AppForeground}"
+                                       FontWeight="SemiBold" FontSize="13"/>
+                            <TextBlock TextWrapping="Wrap"
+                                       Foreground="{StaticResource AppMuted}"
+                                       FontSize="12"
+                                       Margin="0,4,0,0">
+                                Press Ctrl+Shift+Space to jot a note without leaving your work.
+                                At standup time, open Generate Standup from the tray for a ready-to-paste update.
+                            </TextBlock>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- tip -->
+                <Border Background="{StaticResource AppSurface2}"
+                        BorderBrush="{StaticResource AppBorder}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="14,10"
+                        Margin="0,4,0,0">
+                    <StackPanel>
+                        <TextBlock Text="💡  Helpful shortcuts"
+                                   Foreground="{StaticResource AppForeground}"
+                                   FontWeight="SemiBold" FontSize="12"
+                                   Margin="0,0,0,6"/>
+                        <TextBlock Foreground="{StaticResource AppMuted}" FontSize="11" Margin="0,2">
+                            <Run FontWeight="SemiBold" Foreground="{StaticResource AppForeground}">Ctrl+Shift+Space</Run>
+                            <Run>— quick note capture from anywhere</Run>
+                        </TextBlock>
+                        <TextBlock Foreground="{StaticResource AppMuted}" FontSize="11" Margin="0,2">
+                            <Run FontWeight="SemiBold" Foreground="{StaticResource AppForeground}">Ctrl+P</Run>
+                            <Run>(in overlay) — open command palette</Run>
+                        </TextBlock>
+                        <TextBlock Foreground="{StaticResource AppMuted}" FontSize="11" Margin="0,2">
+                            <Run FontWeight="SemiBold" Foreground="{StaticResource AppForeground}">Double-click tray icon</Run>
+                            <Run>— show overlay</Run>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- footer -->
+        <Border Grid.Row="2"
+                Background="{StaticResource AppSurface}"
+                BorderBrush="{StaticResource AppBorder}"
+                BorderThickness="0,1,0,0"
+                Padding="24,14">
+            <Grid>
+                <TextBlock Text="You can re-read this from Settings → Help at any time."
+                           Foreground="{StaticResource AppMuted}"
+                           FontSize="11"
+                           VerticalAlignment="Center"/>
+                <Button Content="Let's go →"
+                        HorizontalAlignment="Right"
+                        Background="{StaticResource AccentBrush}"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Padding="20,8"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Click="CloseButton_Click"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

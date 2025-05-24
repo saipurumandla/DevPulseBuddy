@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using DevPulseBuddy.App.Onboarding;
 using DevPulseBuddy.App.Services;
 using Serilog;
 using DevPulseBuddy.App.Views;
@@ -25,11 +26,13 @@ public partial class App : Application
         base.OnStartup(e);
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
+        ThemeManager.Apply();
         LoggingBootstrap.Configure();
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         DatabaseBootstrap.Initialize();
 
-        var sessionRepo = new TimeSessionRepository(DatabaseBootstrap.GetConnectionString());
+        var cs = DatabaseBootstrap.GetConnectionString();
+        var sessionRepo = new TimeSessionRepository(cs);
         _timerService = new TimerService(sessionRepo);
 
         var overlay = new OverlayWindow(_timerService);
@@ -41,13 +44,13 @@ public partial class App : Application
             _hotkeyManager = HotkeyManager.Attach(overlay, OpenQuickCapture);
         };
 
-        overlay.KeyDown += (_, e) =>
+        overlay.KeyDown += (_, ke) =>
         {
-            if (e.Key == System.Windows.Input.Key.P &&
+            if (ke.Key == System.Windows.Input.Key.P &&
                 (System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Control) != 0)
             {
                 new CommandPaletteWindow(_timerService!).Show();
-                e.Handled = true;
+                ke.Handled = true;
             }
         };
 
@@ -55,6 +58,20 @@ public partial class App : Application
             onStandup: () => new StandupView().Show(),
             onEod: () => new EndOfDaySummaryView(_timerService!).Show());
         _reminders.Start();
+
+        ShowWelcomeIfFirstRun();
+    }
+
+    private static void ShowWelcomeIfFirstRun()
+    {
+        var repo = new SettingsRepository();
+        var settings = repo.Load();
+        if (!settings.HasShownWelcome)
+        {
+            settings.HasShownWelcome = true;
+            repo.Save(settings);
+            new WelcomeWindow().Show();
+        }
     }
 
     private void OpenQuickCapture()
@@ -77,8 +94,8 @@ public partial class App : Application
         File.WriteAllText(crashFile, $"{DateTime.Now:O}\n{e.Exception}");
 
         MessageBox.Show(
-            $"DevPulse Buddy encountered an unexpected error and needs to close.\n\nDetails saved to:\n{crashFile}",
-            "DevPulse Buddy — Error",
+            $"An unexpected error occurred. DevPulse Buddy will close.\n\nCrash log saved to:\n{crashFile}",
+            "DevPulse Buddy — Unexpected Error",
             MessageBoxButton.OK,
             MessageBoxImage.Error);
 

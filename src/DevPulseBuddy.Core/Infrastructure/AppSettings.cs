@@ -10,4 +10,5 @@ public class AppSettings
     public string HotkeyKey { get; set; } = "Space";
     public string DefaultStandupStyle { get; set; } = "Concise";
     public string SlackWebhookUrl { get; set; } = "";
+    public bool HasShownWelcome { get; set; }
 }

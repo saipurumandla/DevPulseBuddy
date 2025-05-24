@@ -22,8 +22,8 @@ public class TrayManager : IDisposable
 
         _notifyIcon = new NotifyIcon
         {
-            Text = "DevPulse Buddy",
-            Icon = System.Drawing.SystemIcons.Application,
+            Text = "DevPulse Buddy — click to open overlay",
+            Icon = ThemeManager.BuildTrayIcon(),
             Visible = true,
             ContextMenuStrip = BuildContextMenu()
         };
