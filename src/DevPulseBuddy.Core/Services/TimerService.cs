@@ -5,7 +5,7 @@ namespace DevPulseBuddy.Core.Services;
 public interface ISessionRepository
 {
     int OpenSession(TimeSession session);
-    void CloseSession(int id);
+    void CloseSession(int id, int? effectiveDurationSeconds = null);
     TimeSession? GetOpenSession();
 }
 
@@ -13,8 +13,11 @@ public class TimerService
 {
     private readonly ISessionRepository _sessionRepo;
     private TimeSession? _activeSession;
+    private TimeSpan _pausedElapsed = TimeSpan.Zero;
+    private DateTime? _pauseStart;
 
     public bool IsRunning => _activeSession is not null;
+    public bool IsPaused { get; private set; }
     public TimeSession? ActiveSession => _activeSession;
 
     public TimerService(ISessionRepository sessionRepo)
@@ -37,6 +40,25 @@ public class TimerService
         var id = _sessionRepo.OpenSession(session);
         session.Id = id;
         _activeSession = session;
+        _pausedElapsed = TimeSpan.Zero;
+        _pauseStart = null;
+        IsPaused = false;
+    }
+
+    public void Pause()
+    {
+        if (_activeSession is null || IsPaused) return;
+        _pauseStart = DateTime.UtcNow;
+        IsPaused = true;
+    }
+
+    public void Resume()
+    {
+        if (_activeSession is null || !IsPaused) return;
+        if (_pauseStart.HasValue)
+            _pausedElapsed += DateTime.UtcNow - _pauseStart.Value;
+        _pauseStart = null;
+        IsPaused = false;
     }
 
     public void Stop()
@@ -44,12 +66,22 @@ public class TimerService
         if (_activeSession is null)
             throw new InvalidOperationException("No active session to stop.");
 
-        _sessionRepo.CloseSession(_activeSession.Id);
+        if (IsPaused && _pauseStart.HasValue)
+            _pausedElapsed += DateTime.UtcNow - _pauseStart.Value;
+
+        var effective = (int)GetElapsed().TotalSeconds;
+        _sessionRepo.CloseSession(_activeSession.Id, effective);
+
         _activeSession = null;
+        IsPaused = false;
+        _pausedElapsed = TimeSpan.Zero;
+        _pauseStart = null;
     }
 
     public TimeSpan GetElapsed()
     {
-        return _activeSession is null ? TimeSpan.Zero : DateTime.UtcNow - _activeSession.StartTs;
+        if (_activeSession is null) return TimeSpan.Zero;
+        var now = IsPaused && _pauseStart.HasValue ? _pauseStart.Value : DateTime.UtcNow;
+        return now - _activeSession.StartTs - _pausedElapsed;
     }
 }

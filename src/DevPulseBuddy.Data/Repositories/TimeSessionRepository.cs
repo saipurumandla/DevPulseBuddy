@@ -25,16 +25,24 @@ public class TimeSessionRepository : ISessionRepository, IDailyTotalRepository
             new { session.ProjectId, session.TaskId, StartTs = session.StartTs.ToString("O"), session.Source, session.Tags });
     }
 
-    public void CloseSession(int id)
+    public void CloseSession(int id, int? effectiveDurationSeconds = null)
     {
         var endTs = DateTime.UtcNow;
         using var conn = new SqliteConnection(_connectionString);
-        var startStr = conn.ExecuteScalar<string>(
-            "SELECT start_ts FROM time_sessions WHERE id = @id", new { id });
 
-        int durationSeconds = 0;
-        if (startStr is not null && DateTime.TryParse(startStr, out var startTs))
-            durationSeconds = (int)(endTs - startTs).TotalSeconds;
+        int durationSeconds;
+        if (effectiveDurationSeconds.HasValue)
+        {
+            durationSeconds = effectiveDurationSeconds.Value;
+        }
+        else
+        {
+            var startStr = conn.ExecuteScalar<string>(
+                "SELECT start_ts FROM time_sessions WHERE id = @id", new { id });
+            durationSeconds = 0;
+            if (startStr is not null && DateTime.TryParse(startStr, out var startTs))
+                durationSeconds = (int)(endTs - startTs).TotalSeconds;
+        }
 
         conn.Execute(
             "UPDATE time_sessions SET end_ts = @endTs, duration_seconds = @durationSeconds WHERE id = @id",
@@ -84,10 +92,21 @@ public class TimeSessionRepository : ISessionRepository, IDailyTotalRepository
 
     public int GetTodayTotalSeconds()
     {
-        var today = DateTime.UtcNow.Date.ToString("yyyy-MM-dd");
+        // Use local-time day boundaries so "today" reflects the user's timezone
+        var dayStart = DateTime.Today.ToUniversalTime();
+        var dayEnd = DateTime.Today.AddDays(1).ToUniversalTime();
+
         using var conn = new SqliteConnection(_connectionString);
-        return conn.ExecuteScalar<int>(
-            "SELECT COALESCE(SUM(duration_seconds), 0) FROM time_sessions WHERE start_ts LIKE @today || '%' AND end_ts IS NOT NULL",
-            new { today });
+        var rows = conn.Query<dynamic>(
+            "SELECT start_ts, duration_seconds FROM time_sessions WHERE end_ts IS NOT NULL AND duration_seconds IS NOT NULL");
+
+        return rows.Sum(r =>
+        {
+            if (!DateTime.TryParse((string)r.start_ts, null,
+                    System.Globalization.DateTimeStyles.RoundtripKind, out var dt))
+                return 0;
+            dt = dt.ToUniversalTime();
+            return dt >= dayStart && dt < dayEnd ? (int)(r.duration_seconds ?? 0) : 0;
+        });
     }
 }

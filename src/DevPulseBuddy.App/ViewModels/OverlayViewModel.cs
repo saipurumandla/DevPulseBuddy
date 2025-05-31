@@ -24,6 +24,8 @@ public class OverlayViewModel : ViewModelBase
     private ProjectTask? _selectedTask;
     private string _elapsedTime = "00:00:00";
     private bool _isTimerRunning;
+    private bool _isPaused;
+    private string _dailyTotal = "0m 0s";
 
     public ObservableCollection<Project> Projects
     {
@@ -61,18 +63,28 @@ public class OverlayViewModel : ViewModelBase
         private set { Set(ref _isTimerRunning, value); OnPropertyChanged(nameof(StatusText)); }
     }
 
-    private string _dailyTotal = "0m 0s";
+    public bool IsPaused
+    {
+        get => _isPaused;
+        private set { Set(ref _isPaused, value); OnPropertyChanged(nameof(StatusText)); OnPropertyChanged(nameof(StartResumeLabel)); }
+    }
+
+    public string StartResumeLabel => _isPaused ? "▶  Resume" : "▶  Start";
+
     public string DailyTotal
     {
         get => _dailyTotal;
         private set => Set(ref _dailyTotal, value);
     }
 
-    public string StatusText => _isTimerRunning
-        ? $"Running  ·  Today: {_dailyTotal}"
-        : $"No active session  ·  Today: {_dailyTotal}";
+    public string StatusText => _isPaused
+        ? $"Paused  ·  Today: {_dailyTotal}"
+        : _isTimerRunning
+            ? $"Running  ·  Today: {_dailyTotal}"
+            : $"Ready  ·  Today: {_dailyTotal}";
 
     public ICommand StartCommand { get; }
+    public ICommand PauseCommand { get; }
     public ICommand StopCommand { get; }
     public ICommand SwitchCommand { get; }
 
@@ -86,14 +98,17 @@ public class OverlayViewModel : ViewModelBase
         _switchService = new TaskSwitchService(_timerService);
         _dailyTotalService = new DailyTotalService(sessionRepo, _timerService);
 
-        StartCommand = new RelayCommand(StartTimer, () => !IsTimerRunning && SelectedProject != null);
-        StopCommand = new RelayCommand(StopTimer, () => IsTimerRunning);
-        SwitchCommand = new RelayCommand(SwitchTask, () => IsTimerRunning && SelectedProject != null);
+        StartCommand = new RelayCommand(StartOrResume,
+            () => (!IsTimerRunning || IsPaused) && SelectedProject != null);
+        PauseCommand  = new RelayCommand(PauseTimer,  () => IsTimerRunning && !IsPaused);
+        StopCommand   = new RelayCommand(StopTimer,   () => IsTimerRunning || IsPaused);
+        SwitchCommand = new RelayCommand(SwitchTask,  () => (IsTimerRunning || IsPaused) && SelectedProject != null);
 
         _ticker = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _ticker.Tick += (_, _) => UpdateElapsed();
 
         Projects = new ObservableCollection<Project>(_projectRepo.GetAll());
+        DailyTotal = _dailyTotalService.FormatTodayTotal();
 
         if (_timerService.IsRunning)
         {
@@ -118,8 +133,15 @@ public class OverlayViewModel : ViewModelBase
             : new ObservableCollection<ProjectTask>(_taskRepo.GetByProject(_selectedProject.Id));
     }
 
-    private void StartTimer()
+    private void StartOrResume()
     {
+        if (_isPaused)
+        {
+            _timerService.Resume();
+            IsPaused = false;
+            return;
+        }
+
         if (_selectedProject is null) return;
         try
         {
@@ -133,14 +155,24 @@ public class OverlayViewModel : ViewModelBase
         }
     }
 
+    private void PauseTimer()
+    {
+        _timerService.Pause();
+        IsPaused = true;
+        // ticker keeps firing; GetElapsed() returns frozen value while paused
+    }
+
     private void StopTimer()
     {
         try
         {
             _timerService.Stop();
             IsTimerRunning = false;
+            IsPaused = false;
             _ticker.Stop();
-            ElapsedTime = "00:00:00";
+            // keep ElapsedTime showing the last session duration — don't reset to 00
+            DailyTotal = _dailyTotalService.FormatTodayTotal();
+            OnPropertyChanged(nameof(StatusText));
         }
         catch (InvalidOperationException ex)
         {
@@ -153,6 +185,7 @@ public class OverlayViewModel : ViewModelBase
         if (_selectedProject is null) return;
         try
         {
+            if (_isPaused) { _timerService.Resume(); IsPaused = false; }
             _switchService.SwitchTo(_selectedProject.Id, _selectedTask?.Id);
             IsTimerRunning = true;
             if (!_ticker.IsEnabled) _ticker.Start();
