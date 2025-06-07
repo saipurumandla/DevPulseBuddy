@@ -23,7 +23,24 @@ public class TimerService
     public TimerService(ISessionRepository sessionRepo)
     {
         _sessionRepo = sessionRepo;
-        _activeSession = _sessionRepo.GetOpenSession();
+        var session = _sessionRepo.GetOpenSession();
+        if (session is not null)
+        {
+            var startUtc = session.StartTs.Kind == DateTimeKind.Utc
+                ? session.StartTs
+                : session.StartTs.ToUniversalTime();
+            var age = DateTime.UtcNow - startUtc;
+
+            if (age > TimeSpan.FromHours(4))
+            {
+                // Orphaned from a previous app instance — close without counting idle time
+                _sessionRepo.CloseSession(session.Id, 0);
+            }
+            else
+            {
+                _activeSession = session;
+            }
+        }
     }
 
     public void Start(int projectId, int? taskId = null, string source = "manual")

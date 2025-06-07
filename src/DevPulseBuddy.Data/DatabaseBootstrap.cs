@@ -28,6 +28,21 @@ public static class DatabaseBootstrap
         using var cmd = conn.CreateCommand();
         cmd.CommandText = Schema;
         cmd.ExecuteNonQuery();
+
+        CloseOrphanedSessions(conn);
+    }
+
+    private static void CloseOrphanedSessions(SqliteConnection conn)
+    {
+        // Sessions left open when the app was killed accumulate wall-clock idle time.
+        // Close any that have been open for more than 12 hours with duration = 0.
+        var cutoff = DateTime.UtcNow.AddHours(-12).ToString("O");
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText =
+            "UPDATE time_sessions SET end_ts = start_ts, duration_seconds = 0 " +
+            "WHERE end_ts IS NULL AND start_ts < @cutoff";
+        cmd.Parameters.AddWithValue("@cutoff", cutoff);
+        cmd.ExecuteNonQuery();
     }
 
     private const string Schema = @"

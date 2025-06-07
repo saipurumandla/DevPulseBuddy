@@ -92,13 +92,13 @@ public class TimeSessionRepository : ISessionRepository, IDailyTotalRepository
 
     public int GetTodayTotalSeconds()
     {
-        // Use local-time day boundaries so "today" reflects the user's timezone
         var dayStart = DateTime.Today.ToUniversalTime();
-        var dayEnd = DateTime.Today.AddDays(1).ToUniversalTime();
+        var dayEnd   = DateTime.Today.AddDays(1).ToUniversalTime();
+        const int maxSessionSeconds = 8 * 3600; // single-session cap — guards against orphan data
 
         using var conn = new SqliteConnection(_connectionString);
         var rows = conn.Query<dynamic>(
-            "SELECT start_ts, duration_seconds FROM time_sessions WHERE end_ts IS NOT NULL AND duration_seconds IS NOT NULL");
+            "SELECT start_ts, duration_seconds FROM time_sessions WHERE end_ts IS NOT NULL AND duration_seconds > 0");
 
         return rows.Sum(r =>
         {
@@ -106,7 +106,8 @@ public class TimeSessionRepository : ISessionRepository, IDailyTotalRepository
                     System.Globalization.DateTimeStyles.RoundtripKind, out var dt))
                 return 0;
             dt = dt.ToUniversalTime();
-            return dt >= dayStart && dt < dayEnd ? (int)(r.duration_seconds ?? 0) : 0;
+            if (dt < dayStart || dt >= dayEnd) return 0;
+            return (int)Math.Min((long)r.duration_seconds, maxSessionSeconds);
         });
     }
 }
